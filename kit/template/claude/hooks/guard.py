@@ -1,7 +1,8 @@
 """PreToolUse hook: keep agents out of the judge.
 
 Blocks writes to locked paths for the current stage (see loop/policy.py),
-blocks git, and blocks agents from running the loop driver.
+blocks git, and blocks agents from running the loop driver or the ailoop
+command and its key helper.
 
 Exit 0 = no objection. Exit 2 = block, with the reason on stderr for the model.
 This hook fails CLOSED: if it cannot decide, it blocks and says HARNESS ERROR,

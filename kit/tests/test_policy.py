@@ -88,6 +88,9 @@ ALLOWED_SHELL = [
     "python app/main.py --input data/deals.csv > app/out.json",
     'python -c "import app.report as r; print(r.total([]))"',
     "echo done",
+    "python app/ailoop_report.py",                             # 'ailoop' inside a name
+    "python -m pytest D:/work/ailoop-demo/tests -q",
+    "Get-Content .claude\\settings.local.json",               # reading is fine
 ]
 
 BLOCKED_SHELL = [
@@ -113,6 +116,13 @@ BLOCKED_SHELL = [
     "echo x > conftest.py",
     "echo {} > .claude/settings.json",
     r"del E:\CODE\proj\verify\smoke_test.py",
+    "ailoop init .",                                           # the ailoop package's command
+    "python -m ailoop key status",
+    "python -m ailoop.keyhelper",
+    r"A:\envs\p\Scripts\ailoop.exe doctor",
+    r'& "A:\envs\my proj\Scripts\ailoop.exe" new',
+    "echo x && ailoop doctor --live",
+    'python -c "import ailoop.keyhelper"',
 ]
 
 
@@ -133,6 +143,13 @@ def test_harness_stage_may_write_the_gate_through_the_shell_but_not_the_kit():
     assert policy.check_shell("echo x > verify/notes.txt", "harness", NIX)[0]
     assert not policy.check_shell("echo x > loop/loop.json", "harness", NIX)[0]
     assert not policy.check_shell("git init", "harness", NIX)[0]
+
+
+@pytest.mark.parametrize("stage", ["harness", "tests", "build", "review"])
+def test_no_stage_may_run_the_ailoop_command(stage):
+    for command in ("ailoop doctor", "python -m ailoop.keyhelper"):
+        ok, reason = policy.check_shell(command, stage, NIX)
+        assert not ok and "ailoop command" in reason
 
 
 def test_unknown_stage_falls_back_to_the_strict_policy(monkeypatch):

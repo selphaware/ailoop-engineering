@@ -207,6 +207,13 @@ def check_file_write(path, stage, root, cwd=None):
 
 _GIT = re.compile(r"(?<![\w.\-])git(?:\.exe)?(?=\s|$|[\"'])", re.I)
 _DRIVER = re.compile(r"(run_loop|install_kit)\.py", re.I)
+# The ailoop package's command (ailoop, ailoop.exe, python -m ailoop) and its key
+# helper. Matched as a command word, so app/ailoop_report.py or a folder called
+# ailoop-demo is not caught.
+_AILOOP = re.compile(
+    r"(?:^|[\s;&|(`\"'])(?:[^\s;&|(`\"']*[/\\])?ailoop(?:\.exe)?(?=$|[\s;&|)`\"'])"
+    r"|-m\s+[\"']?ailoop\b|ailoop\.keyhelper",
+    re.I)
 # The harness stage may run the driver's read-only checks to prove its own work.
 _DRIVER_READONLY = re.compile(
     r"^\s*(?:&\s*)?[^;&|<>`$()]*run_loop\.py[\"']?\s+(doctor|status|build\s+--dry-run)\s*$",
@@ -271,6 +278,11 @@ def check_shell(command: str, stage: str, root, cwd=None):
         return False, (
             "BLOCKED by the harness guard: agents do not run git in this project. "
             "The human owns every git operation. Carry on without it."
+        )
+    if _AILOOP.search(command):
+        return False, (
+            "BLOCKED by the harness guard: the ailoop command and its key helper are "
+            "run by the human, never by an agent. Carry on without them."
         )
     if stage == "harness" and _DRIVER_READONLY.match(command.strip()):
         return True, ""

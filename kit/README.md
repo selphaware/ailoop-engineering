@@ -16,7 +16,7 @@ files only, keeps your `loop/loop.json`, and merges into an existing
 | In the project | Purpose |
 |---|---|
 | `verify/gatekit.py` | Gate framework. A project gate declares checks and broken fixtures; gatekit supplies the command line (`--only`, `--fast`, `--json`, `--list`, `--matrix`, `--selftest`), exit codes (0 pass, 1 fail, 3 HARNESS ERROR) and the self-test. |
-| `.claude/hooks/guard.py` | `PreToolUse`. Blocks writes to locked paths for the current stage, blocks git, blocks agents running the driver. Fails closed. |
+| `.claude/hooks/guard.py` | `PreToolUse`. Blocks writes to locked paths for the current stage, blocks git, blocks agents running the driver or the `ailoop` command and its key helper. Fails closed. |
 | `.claude/hooks/gate_hook.py` | `PostToolUse` on file edits. Runs the current task's gate checks in the fast profile (slow checks skipped); exit 2 feeds a failure back to the model, exit 0 on a harness error. |
 | `.claude/hooks/stop_gate.py` | `Stop`. In a build run, refuses to let the agent finish while its gate checks or tests fail (three nudges, then the driver decides). |
 | `.claude/agents/scout.md` | Read-only Haiku subagent for searches and digesting long output. |
